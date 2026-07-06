@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkLite - URL Shortener</title>
+    <style>
+        /* Clean, centered styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            word-wrap: break-word;
+        }
+
+        a {
+            color: #28a745;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>LinkLite</h2>
+        <p>Paste your long URL below:</p>
+
+        <input type="text" id="longUrlInput" placeholder="https://verylongwebsite.com/...">
+        <button onclick="generateShortLink()">Shorten URL</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // The JavaScript function that talks to your Java Backend
+        async function generateShortLink() {
+            const longUrl = document.getElementById('longUrlInput').value;
+            const resultDiv = document.getElementById('result');
+
+            // Basic validation
+            if (!longUrl) {
+                resultDiv.innerHTML = "<span style='color:red;'>Please enter a valid URL.</span>";
+                return;
+            }
+
+            resultDiv.innerHTML = "Generating...";
+
+            try {
+                // Send the POST request to Spring Boot
+                const response = await fetch('https://url-shortener-backend-30dt.onrender.com/api/shorten', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ originalUrl: longUrl })
+                });
+
+                if (response.ok) {
+                    // Get the short hash from the backend
+                    const shortHash = await response.text();
+
+                    // Construct the full clickable short link
+                    const shortLink = `https://url-shortener-backend-30dt.onrender.com/${shortHash}`;
+
+                    // Display it on the screen
+                    resultDiv.innerHTML = `
+                        Success! Here is your short link:<br><br>
+                        <a href="${shortLink}" target="_blank">${shortLink}</a>
+                    `;
+                } else {
+                    resultDiv.innerHTML = "<span style='color:red;'>Error: Could not shorten URL.</span>";
+                }
+            } catch (error) {
+                console.error("Fetch error:", error);
+                resultDiv.innerHTML = "<span style='color:red;'>Error connecting to the server. Is Spring Boot running?</span>";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
